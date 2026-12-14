@@ -1,8 +1,8 @@
 
 """Bộ kiểm thử riêng FR-04 của VoltGo Station."""
 
-from ss11.voltgo_station.ctdl import LinkedQueue, LinkedStack
-from ss11.voltgo_station.lich_sac import LichSac
+from ss11.voltgo_mini_project.voltgo_station.ctdl import LinkedQueue, LinkedStack
+from ss11.voltgo_mini_project.voltgo_station.lich_sac import LichSac
 
 
 def test_queue_rong():

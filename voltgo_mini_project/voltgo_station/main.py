@@ -1,10 +1,10 @@
 
 """Phần 2 (AI-1): giao diện menu VoltGo Station."""
 
-from ss11.voltgo_station.tram_sac import TramSac, chuan_hoa_bien_so
-from ss11.voltgo_station.lich_sac import LichSac
-from tien_sac import tien_sac, dinh_dang_tien
-from ss11.voltgo_station.do_hieu_nang import do_goi_het
+from ss11.voltgo_mini_project.voltgo_station.tram_sac import TramSac, chuan_hoa_bien_so
+from ss11.voltgo_mini_project.voltgo_station.lich_sac import LichSac
+from ss11.voltgo_mini_project.voltgo_station.tien_sac import tien_sac, dinh_dang_tien
+from ss11.voltgo_mini_project.voltgo_station.do_hieu_nang import do_goi_het
 
 
 MENU = """===== VOLTGO - QUẢN LÝ TRẠM SẠC =====

@@ -2,8 +2,7 @@
 """Phần 2 (AI-1): quản lý hàng chờ trạm sạc."""
 
 from collections import deque
-from ss11.voltgo_station.ctdl import LinkedQueue
-
+from ss11.voltgo_mini_project.voltgo_station.ctdl import LinkedQueue
 NGUONG_UU_TIEN = 20
 TOI_DA_UU_TIEN_LIEN_TIEP = 3
 SO_XE_GAN_DAY = 5
