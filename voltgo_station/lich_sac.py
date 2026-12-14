@@ -1,7 +1,7 @@
 
 """Phần 1 (AI-0): quản lý lịch sạc, Undo và Redo."""
 
-from ctdl import LinkedStack
+from ss11.voltgo_station.ctdl import LinkedStack
 
 
 class LichSac:

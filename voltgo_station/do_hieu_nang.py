@@ -3,7 +3,7 @@
 
 import timeit
 from collections import deque
-from ctdl import LinkedQueue
+from ss11.voltgo_station.ctdl import LinkedQueue
 
 
 def do_goi_het(cac_n):
