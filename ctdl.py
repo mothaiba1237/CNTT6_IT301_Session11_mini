@@ -9,7 +9,7 @@ class Node:
 
 
 class LinkedQueue:
-    """Hàng đợi: vào ở cuối, ra ở đầu."""
+    """Hàng đợi liên kết: FIFO."""
 
     def __init__(self):
         self.head = None
@@ -25,17 +25,19 @@ class LinkedQueue:
         return self.head.value
 
     def to_list(self):
-        ket_qua = []
+        result = []
         current = self.head
+
         while current is not None:
-            ket_qua.append(current.value)
+            result.append(current.value)
             current = current.next
-        return ket_qua
+
+        return result
 
     def enqueue(self, value):
         new_node = Node(value)
 
-        if self.head is None:
+        if self.is_empty():
             self.head = new_node
             self.tail = new_node
         else:
@@ -45,7 +47,7 @@ class LinkedQueue:
         self._size += 1
 
     def dequeue(self):
-        if self.head is None:
+        if self.is_empty():
             raise IndexError("hàng đợi rỗng")
 
         value = self.head.value
@@ -66,20 +68,16 @@ class LinkedQueue:
 
         while current is not None:
             if current.value == value:
-
-                # Xóa node đầu
                 if previous is None:
                     self.head = current.next
                 else:
                     previous.next = current.next
 
-                # Xóa node cuối
                 if current is self.tail:
                     self.tail = previous
 
                 self._size -= 1
 
-                # Nếu hàng rỗng, reset cả head và tail
                 if self._size == 0:
                     self.head = None
                     self.tail = None
@@ -93,7 +91,7 @@ class LinkedQueue:
 
 
 class LinkedStack:
-    """Ngăn xếp: head là đỉnh."""
+    """Ngăn xếp liên kết: LIFO."""
 
     def __init__(self):
         self.head = None
@@ -108,7 +106,7 @@ class LinkedStack:
         self._size += 1
 
     def pop(self):
-        if self.head is None:
+        if self.is_empty():
             raise IndexError("ngăn xếp rỗng")
 
         value = self.head.value
@@ -118,7 +116,7 @@ class LinkedStack:
         return value
 
     def peek(self):
-        if self.head is None:
+        if self.is_empty():
             raise IndexError("ngăn xếp rỗng")
 
         return self.head.value

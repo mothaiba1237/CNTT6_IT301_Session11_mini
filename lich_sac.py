@@ -1,5 +1,5 @@
 
-"""Phần 1 (AI-0): lịch sạc trong ngày có Hoàn tác và Làm lại."""
+"""Phần 1 (AI-0): quản lý lịch sạc, Undo và Redo."""
 
 from ctdl import LinkedStack
 
@@ -15,7 +15,6 @@ class LichSac:
             raise ValueError("Xe đã có lịch sạc")
 
         self.ds_lich.append(bien_so)
-
         self._lich_su.push(("dat", bien_so))
         self._lam_lai.clear()
 

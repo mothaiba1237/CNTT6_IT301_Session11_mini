@@ -1,5 +1,5 @@
 
-"""Phần 2 (AI-1): chương trình menu VoltGo."""
+"""Phần 2 (AI-1): giao diện menu VoltGo Station."""
 
 from tram_sac import TramSac, chuan_hoa_bien_so
 from lich_sac import LichSac
@@ -22,7 +22,6 @@ MENU = """===== VOLTGO - QUẢN LÝ TRẠM SẠC =====
 
 
 def noi(ds):
-    """Nối danh sách, rỗng thì trả về trống."""
     return ", ".join(ds) if ds else "trống"
 
 
@@ -39,7 +38,9 @@ def main():
             lua_chon = input().strip()
 
             if not lua_chon.isdigit():
-                print("Lựa chọn không hợp lệ, vui lòng nhập số từ 0 đến 10.")
+                print(
+                    "Lựa chọn không hợp lệ, vui lòng nhập số từ 0 đến 10."
+                )
                 print()
                 continue
 
@@ -75,7 +76,9 @@ def main():
                     bs = chuan_hoa_bien_so(bien_so)
                     print(f"Xe {bs} đã rời hàng chờ.")
                 else:
-                    print("Lỗi: Không tìm thấy xe trong hàng chờ")
+                    print(
+                        "Lỗi: Không tìm thấy xe trong hàng chờ"
+                    )
 
             elif lua_chon == 4:
                 uu_tien = tram.hang_uu_tien.to_list()
@@ -85,14 +88,10 @@ def main():
                 print(
                     f"Ưu tiên ({len(uu_tien)}): {noi(uu_tien)}"
                 )
-
                 print(
                     f"Thường ({len(thuong)}): {noi(thuong)}"
                 )
-
-                print(
-                    f"Vừa gọi: {noi(gan_day)}"
-                )
+                print(f"Vừa gọi: {noi(gan_day)}")
 
             elif lua_chon == 5:
                 bien_so = chuan_hoa_bien_so(
@@ -111,9 +110,10 @@ def main():
 
                 if lich.huy_lich(bien_so):
                     print(f"Đã huỷ lịch của {bien_so}.")
-                    print(f"Lịch sạc: {noi(lich.ds_lich)}")
                 else:
                     print("Lỗi: Không có lịch của xe này")
+
+                print(f"Lịch sạc: {noi(lich.ds_lich)}")
 
             elif lua_chon == 7:
                 bien_so = lich.hoan_tac()
@@ -143,12 +143,12 @@ def main():
                 kwh_text = input("Số kWh: ")
 
                 try:
-                    if not kwh_text.strip().isdigit():
+                    if not kwh_text.isdigit():
                         raise ValueError
 
                     kwh = int(kwh_text)
 
-                    if kwh < 1 or kwh > 200:
+                    if not 1 <= kwh <= 200:
                         raise ValueError
 
                     tien = tien_sac(kwh)
@@ -167,7 +167,8 @@ def main():
                 bang = do_goi_het([20000, 40000, 80000])
 
                 print(
-                    "n | list.pop(0) (ms) | LinkedQueue (ms) | deque (ms)"
+                    "n | list.pop(0) (ms) | "
+                    "LinkedQueue (ms) | deque (ms)"
                 )
 
                 for dong in bang:

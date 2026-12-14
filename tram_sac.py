@@ -1,5 +1,5 @@
 
-"""Phần 2 (AI-1): điều phối hai hàng chờ của trạm sạc."""
+"""Phần 2 (AI-1): quản lý hàng chờ trạm sạc."""
 
 from collections import deque
 from ctdl import LinkedQueue
@@ -10,14 +10,12 @@ SO_XE_GAN_DAY = 5
 
 
 def chuan_hoa_bien_so(text):
-    """Chuẩn hóa và kiểm tra biển số."""
-
     if not isinstance(text, str):
         raise ValueError("Biển số không hợp lệ")
 
     bs = text.strip().upper()
 
-    ok = (
+    hop_le = (
         len(bs) == 10
         and bs[:2].isdigit()
         and bs[2].isalpha()
@@ -25,10 +23,10 @@ def chuan_hoa_bien_so(text):
         and bs[3] == "-"
         and bs[4:7].isdigit()
         and bs[7] == "."
-        and bs[8:].isdigit()
+        and bs[8:10].isdigit()
     )
 
-    if not ok:
+    if not hop_le:
         raise ValueError("Biển số không hợp lệ")
 
     return bs
@@ -50,18 +48,23 @@ class TramSac:
 
             pin = int(pin_text)
 
-            # Không chấp nhận số thập phân dạng 15.5
-            if str(pin).strip() != str(pin_text).strip():
+            if str(pin) != str(pin_text).strip():
                 raise ValueError
 
         except (ValueError, TypeError):
-            raise ValueError("Pin phải là số nguyên từ 0 đến 100")
+            raise ValueError(
+                "Pin phải là số nguyên từ 0 đến 100"
+            )
 
         if pin < 0 or pin > 100:
-            raise ValueError("Pin phải là số nguyên từ 0 đến 100")
+            raise ValueError(
+                "Pin phải là số nguyên từ 0 đến 100"
+            )
 
-        if (bien_so in self.hang_uu_tien.to_list()
-                or bien_so in self.hang_thuong.to_list()):
+        if (
+            bien_so in self.hang_uu_tien.to_list()
+            or bien_so in self.hang_thuong.to_list()
+        ):
             raise ValueError("Xe đã có trong hàng chờ")
 
         if pin < NGUONG_UU_TIEN:
@@ -72,9 +75,10 @@ class TramSac:
         return ("thuong", bien_so)
 
     def goi_xe(self):
-        # Sau 3 xe ưu tiên liên tiếp, nhường 1 lượt cho xe thường
-        if (self._lien_tiep >= TOI_DA_UU_TIEN_LIEN_TIEP
-                and not self.hang_thuong.is_empty()):
+        if (
+            self._lien_tiep >= TOI_DA_UU_TIEN_LIEN_TIEP
+            and not self.hang_thuong.is_empty()
+        ):
             xe = self.hang_thuong.dequeue()
             self._lien_tiep = 0
 
@@ -90,7 +94,6 @@ class TramSac:
             return None
 
         self.gan_day.append(xe)
-
         return xe
 
     def roi_hang(self, bien_so_text):
