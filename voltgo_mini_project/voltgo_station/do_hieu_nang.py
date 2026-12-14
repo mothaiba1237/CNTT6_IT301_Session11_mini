@@ -3,8 +3,7 @@
 
 import timeit
 from collections import deque
-from ss11.voltgo_mini_project.voltgo_station.ctdl import LinkedQueue
-
+from ctdl import LinkedQueue
 def do_goi_het(cac_n):
     ket_qua = []
 
