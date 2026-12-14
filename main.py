@@ -1,11 +1,13 @@
+
+"""Phần 2 (AI-1): chương trình menu VoltGo."""
+
 from tram_sac import TramSac, chuan_hoa_bien_so
 from lich_sac import LichSac
 from tien_sac import tien_sac, dinh_dang_tien
 from do_hieu_nang import do_goi_het
 
 
-MENU = """
-===== VOLTGO - QUẢN LÝ TRẠM SẠC =====
+MENU = """===== VOLTGO - QUẢN LÝ TRẠM SẠC =====
 1. Xe đến trạm
 2. Gọi xe vào trụ sạc
 3. Xe rời hàng chờ
@@ -16,15 +18,12 @@ MENU = """
 8. Làm lại lịch
 9. Tính tiền sạc
 10. Đo hiệu năng hàng đợi
-0. Thoát
-"""
+0. Thoát"""
 
 
 def noi(ds):
-    if not ds:
-        return "trống"
-
-    return ", ".join(ds)
+    """Nối danh sách, rỗng thì trả về trống."""
+    return ", ".join(ds) if ds else "trống"
 
 
 def main():
@@ -34,15 +33,23 @@ def main():
     print(MENU)
 
     while True:
-        try:
-            lua_chon = input("Chọn chức năng (0-10): ").strip()
+        print("Chọn chức năng (0-10): ", end="")
 
-            if lua_chon == "0":
-                print("Tạm biệt!")
+        try:
+            lua_chon = input().strip()
+
+            if not lua_chon.isdigit():
+                print("Lựa chọn không hợp lệ, vui lòng nhập số từ 0 đến 10.")
                 print()
+                continue
+
+            lua_chon = int(lua_chon)
+
+            if lua_chon == 0:
+                print("Tạm biệt!")
                 break
 
-            elif lua_chon == "1":
+            elif lua_chon == 1:
                 bien_so = input("Biển số: ")
                 pin = input("Phần trăm pin: ")
 
@@ -53,105 +60,117 @@ def main():
                 else:
                     print(f"Đã xếp {bs} vào hàng thường.")
 
-            elif lua_chon == "2":
-                bs = tram.goi_xe()
+            elif lua_chon == 2:
+                xe = tram.goi_xe()
 
-                if bs is None:
+                if xe is None:
                     print("Không có xe đang chờ.")
                 else:
-                    print(f"Mời xe {bs} vào trụ sạc.")
+                    print(f"Mời xe {xe} vào trụ sạc.")
 
-            elif lua_chon == "3":
-                bs = chuan_hoa_bien_so(input("Biển số: "))
+            elif lua_chon == 3:
+                bien_so = input("Biển số: ")
 
-                if tram.roi_hang(bs):
+                if tram.roi_hang(bien_so):
+                    bs = chuan_hoa_bien_so(bien_so)
                     print(f"Xe {bs} đã rời hàng chờ.")
                 else:
                     print("Lỗi: Không tìm thấy xe trong hàng chờ")
 
-            elif lua_chon == "4":
-                uu_tien, thuong = tram.so_xe_cho()
+            elif lua_chon == 4:
+                uu_tien = tram.hang_uu_tien.to_list()
+                thuong = tram.hang_thuong.to_list()
+                gan_day = list(tram.gan_day)
 
                 print(
-                    f"Ưu tiên ({uu_tien}): "
-                    f"{noi(tram.hang_uu_tien.to_list())}"
+                    f"Ưu tiên ({len(uu_tien)}): {noi(uu_tien)}"
                 )
 
                 print(
-                    f"Thường ({thuong}): "
-                    f"{noi(tram.hang_thuong.to_list())}"
+                    f"Thường ({len(thuong)}): {noi(thuong)}"
                 )
 
-                print(f"Vừa gọi: {noi(list(tram.gan_day))}")
+                print(
+                    f"Vừa gọi: {noi(gan_day)}"
+                )
 
-            elif lua_chon == "5":
-                bs = chuan_hoa_bien_so(input("Biển số: "))
+            elif lua_chon == 5:
+                bien_so = chuan_hoa_bien_so(
+                    input("Biển số: ")
+                )
 
-                lich.dat_lich(bs)
+                lich.dat_lich(bien_so)
 
-                print(f"Đã đặt lịch cho {bs}.")
+                print(f"Đã đặt lịch cho {bien_so}.")
                 print(f"Lịch sạc: {noi(lich.ds_lich)}")
 
-            elif lua_chon == "6":
-                bs = chuan_hoa_bien_so(input("Biển số: "))
+            elif lua_chon == 6:
+                bien_so = chuan_hoa_bien_so(
+                    input("Biển số: ")
+                )
 
-                if lich.huy_lich(bs):
-                    print(f"Đã huỷ lịch của {bs}.")
+                if lich.huy_lich(bien_so):
+                    print(f"Đã huỷ lịch của {bien_so}.")
+                    print(f"Lịch sạc: {noi(lich.ds_lich)}")
                 else:
                     print("Lỗi: Không có lịch của xe này")
 
-                print(f"Lịch sạc: {noi(lich.ds_lich)}")
+            elif lua_chon == 7:
+                bien_so = lich.hoan_tac()
 
-            elif lua_chon == "7":
-                bs = lich.hoan_tac()
-
-                if bs is None:
+                if bien_so is None:
                     print("Không có thao tác để hoàn tác.")
                 else:
-                    print(f"Đã hoàn tác thao tác của {bs}.")
-
-                print(f"Lịch sạc: {noi(lich.ds_lich)}")
-
-            elif lua_chon == "8":
-                bs = lich.lam_lai()
-
-                if bs is None:
-                    print("Không có thao tác để làm lại.")
-                else:
-                    print(f"Đã làm lại thao tác của {bs}.")
-
-                print(f"Lịch sạc: {noi(lich.ds_lich)}")
-
-            elif lua_chon == "9":
-                text_kwh = input("Số kWh: ").strip()
-
-                try:
-                    kwh = int(text_kwh)
-
-                    if str(kwh) != text_kwh or not 1 <= kwh <= 200:
-                        raise ValueError
-
-                except ValueError:
-                    raise ValueError(
-                        "Số kWh phải là số nguyên từ 1 đến 200"
+                    print(
+                        f"Đã hoàn tác thao tác của {bien_so}."
                     )
 
-                tien = tien_sac(kwh)
+                print(f"Lịch sạc: {noi(lich.ds_lich)}")
+
+            elif lua_chon == 8:
+                bien_so = lich.lam_lai()
+
+                if bien_so is None:
+                    print("Không có thao tác để làm lại.")
+                else:
+                    print(
+                        f"Đã làm lại thao tác của {bien_so}."
+                    )
+
+                print(f"Lịch sạc: {noi(lich.ds_lich)}")
+
+            elif lua_chon == 9:
+                kwh_text = input("Số kWh: ")
+
+                try:
+                    if not kwh_text.strip().isdigit():
+                        raise ValueError
+
+                    kwh = int(kwh_text)
+
+                    if kwh < 1 or kwh > 200:
+                        raise ValueError
+
+                    tien = tien_sac(kwh)
+
+                    print(
+                        f"Tiền sạc {kwh} kWh: "
+                        f"{dinh_dang_tien(tien)}"
+                    )
+
+                except ValueError:
+                    print(
+                        "Lỗi: Số kWh phải là số nguyên từ 1 đến 200"
+                    )
+
+            elif lua_chon == 10:
+                bang = do_goi_het([20000, 40000, 80000])
 
                 print(
-                    f"Tiền sạc {kwh} kWh: "
-                    f"{dinh_dang_tien(tien)}"
+                    "n | list.pop(0) (ms) | LinkedQueue (ms) | deque (ms)"
                 )
 
-            elif lua_chon == "10":
-                print(
-                    "n | list.pop(0) (ms) | "
-                    "LinkedQueue (ms) | deque (ms)"
-                )
-
-                ket_qua = do_goi_het([20000, 40000, 80000])
-
-                for dong in ket_qua:
+                for dong in bang:
                     print(
                         f"{dong[0]} | {dong[1]} | "
                         f"{dong[2]} | {dong[3]}"
@@ -159,18 +178,13 @@ def main():
 
             else:
                 print(
-                    "Lựa chọn không hợp lệ, "
-                    "vui lòng nhập số từ 0 đến 10."
+                    "Lựa chọn không hợp lệ, vui lòng nhập số từ 0 đến 10."
                 )
 
-        except ValueError as loi:
-            print(f"Lỗi: {loi}")
+        except ValueError as e:
+            print(f"Lỗi: {e}")
 
-        except IndexError as loi:
-            print(f"Lỗi: {loi}")
-
-        except (EOFError, KeyboardInterrupt):
-            print("\nTạm biệt!")
+        except EOFError:
             break
 
         print()

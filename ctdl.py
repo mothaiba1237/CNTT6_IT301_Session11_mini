@@ -1,8 +1,5 @@
-"""Phần 1 (AI-0): thư viện cấu trúc dữ liệu tuyến tính của VoltGo.
 
-LinkedQueue và LinkedStack lưu dữ liệu bằng các Node nối nhau;
-không dùng list hay collections.deque bên trong.
-"""
+"""Phần 1 (AI-0): thư viện cấu trúc dữ liệu tuyến tính của VoltGo."""
 
 
 class Node:
@@ -12,7 +9,7 @@ class Node:
 
 
 class LinkedQueue:
-    """Hàng đợi: vào ở cuối (tail), ra ở đầu (head)."""
+    """Hàng đợi: vào ở cuối, ra ở đầu."""
 
     def __init__(self):
         self.head = None
@@ -20,45 +17,79 @@ class LinkedQueue:
         self._size = 0
 
     def is_empty(self):
-        """Có sẵn."""
         return self.head is None
 
     def peek(self):
-        """Có sẵn."""
         if self.head is None:
             raise IndexError("hàng đợi rỗng")
         return self.head.value
 
     def to_list(self):
-        """Có sẵn."""
         ket_qua = []
         current = self.head
-
         while current is not None:
             ket_qua.append(current.value)
             current = current.next
-
         return ket_qua
 
     def enqueue(self, value):
-        """Thêm value vào cuối hàng, O(1)."""
-        # HOAN_THIEN
-        pass
+        new_node = Node(value)
+
+        if self.head is None:
+            self.head = new_node
+            self.tail = new_node
+        else:
+            self.tail.next = new_node
+            self.tail = new_node
+
+        self._size += 1
 
     def dequeue(self):
-        """Lấy phần tử đầu hàng, O(1)."""
-        # HOAN_THIEN
-        pass
+        if self.head is None:
+            raise IndexError("hàng đợi rỗng")
+
+        value = self.head.value
+        self.head = self.head.next
+        self._size -= 1
+
+        if self.head is None:
+            self.tail = None
+
+        return value
 
     def size(self):
-        """Số phần tử, O(1)."""
-        # HOAN_THIEN
-        pass
+        return self._size
 
     def roi_hang(self, value):
-        """Bỏ node đầu tiên có giá trị value."""
-        # HOAN_THIEN
-        pass
+        current = self.head
+        previous = None
+
+        while current is not None:
+            if current.value == value:
+
+                # Xóa node đầu
+                if previous is None:
+                    self.head = current.next
+                else:
+                    previous.next = current.next
+
+                # Xóa node cuối
+                if current is self.tail:
+                    self.tail = previous
+
+                self._size -= 1
+
+                # Nếu hàng rỗng, reset cả head và tail
+                if self._size == 0:
+                    self.head = None
+                    self.tail = None
+
+                return True
+
+            previous = current
+            current = current.next
+
+        return False
 
 
 class LinkedStack:
@@ -69,30 +100,32 @@ class LinkedStack:
         self._size = 0
 
     def is_empty(self):
-        """Có sẵn."""
         return self.head is None
 
     def push(self, value):
-        """Đặt value lên đỉnh, O(1)."""
-        # HOAN_THIEN
-        pass
+        new_node = Node(value, self.head)
+        self.head = new_node
+        self._size += 1
 
     def pop(self):
-        """Lấy phần tử ở đỉnh, O(1)."""
-        # HOAN_THIEN
-        pass
+        if self.head is None:
+            raise IndexError("ngăn xếp rỗng")
+
+        value = self.head.value
+        self.head = self.head.next
+        self._size -= 1
+
+        return value
 
     def peek(self):
-        """Xem phần tử ở đỉnh."""
-        # HOAN_THIEN
-        pass
+        if self.head is None:
+            raise IndexError("ngăn xếp rỗng")
+
+        return self.head.value
 
     def size(self):
-        """Số phần tử, O(1)."""
-        # HOAN_THIEN
-        pass
+        return self._size
 
     def clear(self):
-        """Xóa toàn bộ phần tử, O(1)."""
-        # HOAN_THIEN
-        pass
+        self.head = None
+        self._size = 0

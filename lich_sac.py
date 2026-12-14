@@ -1,3 +1,4 @@
+
 """Phần 1 (AI-0): lịch sạc trong ngày có Hoàn tác và Làm lại."""
 
 from ctdl import LinkedStack
@@ -6,41 +7,64 @@ from ctdl import LinkedStack
 class LichSac:
     def __init__(self):
         self.ds_lich = []
-
-        # Thao tác đã thực hiện.
         self._lich_su = LinkedStack()
-
-        # Thao tác đang chờ làm lại.
         self._lam_lai = LinkedStack()
 
     def dat_lich(self, bien_so):
-        """
-        Thêm biển số vào cuối danh sách.
-        Trùng biển số báo ValueError.
-        """
-        # HOAN_THIEN
-        pass
+        if bien_so in self.ds_lich:
+            raise ValueError("Xe đã có lịch sạc")
+
+        self.ds_lich.append(bien_so)
+
+        self._lich_su.push(("dat", bien_so))
+        self._lam_lai.clear()
 
     def huy_lich(self, bien_so):
-        """
-        Bỏ biển số khỏi danh sách.
-        Trả True nếu tìm thấy, False nếu không.
-        """
-        # HOAN_THIEN
-        pass
+        if bien_so not in self.ds_lich:
+            return False
+
+        vi_tri = self.ds_lich.index(bien_so)
+        self.ds_lich.pop(vi_tri)
+
+        self._lich_su.push(("huy", bien_so, vi_tri))
+        self._lam_lai.clear()
+
+        return True
 
     def hoan_tac(self):
-        """
-        Hoàn tác thao tác gần nhất.
-        Không có thao tác thì trả None.
-        """
-        # HOAN_THIEN
-        pass
+        if self._lich_su.is_empty():
+            return None
+
+        thao_tac = self._lich_su.pop()
+        loai = thao_tac[0]
+        bien_so = thao_tac[1]
+
+        if loai == "dat":
+            self.ds_lich.remove(bien_so)
+
+        elif loai == "huy":
+            vi_tri = thao_tac[2]
+            self.ds_lich.insert(vi_tri, bien_so)
+
+        self._lam_lai.push(thao_tac)
+
+        return bien_so
 
     def lam_lai(self):
-        """
-        Làm lại thao tác vừa hoàn tác.
-        Không có thao tác thì trả None.
-        """
-        # HOAN_THIEN
-        pass
+        if self._lam_lai.is_empty():
+            return None
+
+        thao_tac = self._lam_lai.pop()
+        loai = thao_tac[0]
+        bien_so = thao_tac[1]
+
+        if loai == "dat":
+            self.ds_lich.append(bien_so)
+
+        elif loai == "huy":
+            vi_tri = thao_tac[2]
+            self.ds_lich.pop(vi_tri)
+
+        self._lich_su.push(thao_tac)
+
+        return bien_so

@@ -1,3 +1,6 @@
+
+"""Phần 2 (AI-1): tính tiền sạc theo bậc bằng đệ quy."""
+
 BANG_GIA = [
     (10, 3500),
     (20, 4000),
@@ -6,40 +9,34 @@ BANG_GIA = [
 
 
 def tien_sac(kwh, bang_gia=BANG_GIA):
-    """Tính tiền sạc bằng đệ quy."""
+    """Tính tiền điện theo bảng giá bằng đệ quy."""
 
-    if isinstance(kwh, bool) or not isinstance(kwh, int) or kwh < 0:
+    if not isinstance(kwh, int) or isinstance(kwh, bool) or kwh < 0:
         raise ValueError("Số kWh phải là số nguyên không âm")
 
-    if not bang_gia or bang_gia[-1][0] is not None:
+    if kwh == 0:
+        return 0
+
+    if not bang_gia:
         raise ValueError("Bảng giá không hợp lệ")
 
-    def tinh_tien(con_lai, vi_tri):
-        if con_lai == 0:
-            return 0
+    gioi_han, don_gia = bang_gia[0]
 
-        gioi_han, don_gia = bang_gia[vi_tri]
+    if gioi_han is None:
+        return kwh * don_gia
 
-        # Bậc cuối cùng không giới hạn số kWh.
-        if gioi_han is None:
-            return con_lai * don_gia
+    if kwh <= gioi_han:
+        return kwh * don_gia
 
-        if gioi_han <= 0:
-            raise ValueError("Bảng giá không hợp lệ")
+    tien_bac_hien_tai = gioi_han * don_gia
+    kwh_con_lai = kwh - gioi_han
 
-        # Tính số kWh sử dụng trong bậc hiện tại.
-        so_kwh = min(con_lai, gioi_han)
-
-        tien = so_kwh * don_gia
-
-        # Chuyển sang bậc tiếp theo.
-        return tien + tinh_tien(
-            con_lai - so_kwh,
-            vi_tri + 1
-        )
-
-    return tinh_tien(kwh, 0)
+    return tien_bac_hien_tai + tien_sac(
+        kwh_con_lai,
+        bang_gia[1:]
+    )
 
 
 def dinh_dang_tien(so_tien):
+    """137500 -> 137.500đ"""
     return f"{so_tien:,}".replace(",", ".") + "đ"

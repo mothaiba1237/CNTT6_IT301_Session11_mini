@@ -1,3 +1,6 @@
+
+"""Phần 2 (AI-1): điều phối hai hàng chờ của trạm sạc."""
+
 from collections import deque
 from ctdl import LinkedQueue
 
@@ -7,27 +10,28 @@ SO_XE_GAN_DAY = 5
 
 
 def chuan_hoa_bien_so(text):
-    """Kiểm tra và chuẩn hóa biển số xe."""
+    """Chuẩn hóa và kiểm tra biển số."""
+
     if not isinstance(text, str):
         raise ValueError("Biển số không hợp lệ")
 
-    bien_so = text.strip().upper()
+    bs = text.strip().upper()
 
-    hop_le = (
-        len(bien_so) == 10
-        and bien_so[:2].isdigit()
-        and bien_so[2].isalpha()
-        and bien_so[2].isascii()
-        and bien_so[3] == "-"
-        and bien_so[4:7].isdigit()
-        and bien_so[7] == "."
-        and bien_so[8:].isdigit()
+    ok = (
+        len(bs) == 10
+        and bs[:2].isdigit()
+        and bs[2].isalpha()
+        and bs[2].isascii()
+        and bs[3] == "-"
+        and bs[4:7].isdigit()
+        and bs[7] == "."
+        and bs[8:].isdigit()
     )
 
-    if not hop_le:
+    if not ok:
         raise ValueError("Biển số không hợp lệ")
 
-    return bien_so
+    return bs
 
 
 class TramSac:
@@ -40,33 +44,26 @@ class TramSac:
     def xe_den(self, bien_so_text, pin_text):
         bien_so = chuan_hoa_bien_so(bien_so_text)
 
-        # Kiểm tra phần trăm pin.
         try:
-            pin_text = str(pin_text).strip()
-
-            if not pin_text or not pin_text.lstrip("+-").isdigit():
+            if isinstance(pin_text, bool):
                 raise ValueError
 
             pin = int(pin_text)
 
+            # Không chấp nhận số thập phân dạng 15.5
+            if str(pin).strip() != str(pin_text).strip():
+                raise ValueError
+
         except (ValueError, TypeError):
-            raise ValueError(
-                "Pin phải là số nguyên từ 0 đến 100"
-            )
+            raise ValueError("Pin phải là số nguyên từ 0 đến 100")
 
         if pin < 0 or pin > 100:
-            raise ValueError(
-                "Pin phải là số nguyên từ 0 đến 100"
-            )
+            raise ValueError("Pin phải là số nguyên từ 0 đến 100")
 
-        # Không cho phép một xe xuất hiện ở cả hai hàng.
-        if (
-            bien_so in self.hang_uu_tien.to_list()
-            or bien_so in self.hang_thuong.to_list()
-        ):
+        if (bien_so in self.hang_uu_tien.to_list()
+                or bien_so in self.hang_thuong.to_list()):
             raise ValueError("Xe đã có trong hàng chờ")
 
-        # Pin dưới 20% được vào hàng ưu tiên.
         if pin < NGUONG_UU_TIEN:
             self.hang_uu_tien.enqueue(bien_so)
             return ("uu_tien", bien_so)
@@ -75,33 +72,26 @@ class TramSac:
         return ("thuong", bien_so)
 
     def goi_xe(self):
-        # Nếu đã gọi 3 xe ưu tiên liên tiếp thì nhường một lượt
-        # cho xe ở hàng thường nếu hàng thường còn xe.
-        if (
-            not self.hang_thuong.is_empty()
-            and (
-                self.hang_uu_tien.is_empty()
-                or self._lien_tiep >= TOI_DA_UU_TIEN_LIEN_TIEP
-            )
-        ):
-            bien_so = self.hang_thuong.dequeue()
+        # Sau 3 xe ưu tiên liên tiếp, nhường 1 lượt cho xe thường
+        if (self._lien_tiep >= TOI_DA_UU_TIEN_LIEN_TIEP
+                and not self.hang_thuong.is_empty()):
+            xe = self.hang_thuong.dequeue()
             self._lien_tiep = 0
 
         elif not self.hang_uu_tien.is_empty():
-            bien_so = self.hang_uu_tien.dequeue()
+            xe = self.hang_uu_tien.dequeue()
             self._lien_tiep += 1
 
         elif not self.hang_thuong.is_empty():
-            bien_so = self.hang_thuong.dequeue()
+            xe = self.hang_thuong.dequeue()
             self._lien_tiep = 0
 
         else:
             return None
 
-        # Lưu 5 xe vừa gọi gần nhất.
-        self.gan_day.append(bien_so)
+        self.gan_day.append(xe)
 
-        return bien_so
+        return xe
 
     def roi_hang(self, bien_so_text):
         bien_so = chuan_hoa_bien_so(bien_so_text)
@@ -109,7 +99,10 @@ class TramSac:
         if self.hang_uu_tien.roi_hang(bien_so):
             return True
 
-        return self.hang_thuong.roi_hang(bien_so)
+        if self.hang_thuong.roi_hang(bien_so):
+            return True
+
+        return False
 
     def so_xe_cho(self):
         return (
